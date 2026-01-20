@@ -22,6 +22,11 @@ class SolveResult {
   /// Whether the solve operation succeeded.
   bool get success => error == null;
 
+  /// Creates a successful or informational [SolveResult].
+  ///
+  /// [value] is the solution (double or [Complex]), [variable] is the solved variable
+  /// name, [steps] lists any human-readable steps, [isNumeric] indicates if the
+  /// result came from a numeric method, and [error] is non-null for failures.
   const SolveResult({
     required this.value,
     required this.variable,
@@ -30,6 +35,7 @@ class SolveResult {
     this.error,
   });
 
+  /// Creates an error [SolveResult] with an [error] message.
   const SolveResult.error(this.error)
     : value = double.nan,
       variable = '',
@@ -46,7 +52,13 @@ class SolveResult {
 /// Solves equations for unknown variables.
 ///
 /// Supports both algebraic (symbolic) and numerical solving methods.
+/// Solves equations for unknown variables.
+///
+/// This utility class provides static solver helpers and should not be instantiated.
 class Solver {
+  /// Prevents instantiation of this utility class.
+  const Solver._();
+
   /// Solves an equation for the unknown variable.
   ///
   /// [equation] - The equation string (must contain `=`).

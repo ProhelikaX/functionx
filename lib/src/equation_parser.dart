@@ -17,6 +17,7 @@ class SolutionStep {
   /// Data associated with this step (varies by type)
   final Map<String, dynamic> data;
 
+  /// Creates a [SolutionStep] recording a single step in the solution process.
   const SolutionStep({required this.type, required this.data});
 }
 
@@ -34,6 +35,11 @@ class EquationResult {
   /// Error message if solving failed
   final String? error;
 
+  /// Creates an [EquationResult].
+  ///
+  /// [solvedValue] is the final computed value (double or [Complex]).
+  /// [allValues] contains all roots when applicable. [steps] records the
+  /// solution steps. [error] contains an error message if solving failed.
   const EquationResult({
     this.solvedValue,
     this.allValues,
@@ -81,6 +87,9 @@ class NaturalConstant {
 /// print(vars); // ['F', 'm', 'a']
 /// ```
 class EquationParser {
+  /// Utility class for parsing and solving equations. Not intended to be instantiated.
+  const EquationParser._();
+
   // ═════════════════════════════════════════════════════════════════════════
   // NATURAL CONSTANTS
   // ═════════════════════════════════════════════════════════════════════════
@@ -344,7 +353,7 @@ class EquationParser {
   ///
   /// Automatically filters out:
   /// - Math constants: i, e, pi, PI, IN, EN, INF
-  /// - Physics constants from [physicsConstants]
+  /// - Physics constants from [naturalConstants]
   /// - Constants from [Constants.all]
   ///
   /// Handles both LaTeX and algebraic notation.
@@ -353,7 +362,7 @@ class EquationParser {
   /// Filters out known mathematical constants if [excludeConstants] is true (default: false).
   /// Constants include:
   /// - 'i', 'e', 'pi', 'PI', 'INF', etc.
-  /// - Known physics symbols from [physicsConstants]
+  /// - Known physics symbols from [naturalConstants]
   /// - Constants from [Constants.all]
   ///
   /// Handles both LaTeX and algebraic notation.
@@ -608,6 +617,168 @@ class EquationParser {
     } catch (e) {
       return EquationResult(error: e.toString());
     }
+  }
+
+  /// Solves a system of equations simultaneously.
+  ///
+  /// Currently supports up to 3x3 linear systems.
+  static EquationResult solveSystem(
+    List<String> equations,
+    Map<String, dynamic> values,
+  ) {
+    try {
+      final steps = <SolutionStep>[];
+
+      // 1. Clean equations
+      final cleanedEquations = equations.map(_cleanLatex).toList();
+
+      // 2. Extract ALL unknowns (variables not in 'values')
+      final allVarsSet = <String>{};
+      for (final eq in cleanedEquations) {
+        allVarsSet.addAll(extractVariables(eq, excludeConstants: true));
+      }
+
+      final unknowns = allVarsSet.where((v) {
+        final val = values[v];
+        return val == null || (val is double && val.isNaN);
+      }).toList();
+
+      if (unknowns.isEmpty) {
+        return const EquationResult(error: 'No unknowns to solve for.');
+      }
+
+      // Check for overdetermined or underdetermined (for linear simplicity)
+      if (unknowns.length > cleanedEquations.length) {
+        return EquationResult(
+          error:
+              'Underdetermined system: Need ${unknowns.length} equations for ${unknowns.length} unknowns (have ${cleanedEquations.length}).',
+        );
+      }
+
+      // 3. Try Linear System Solving (Cramer's Rule)
+      if (unknowns.length <= 3) {
+        final result = _solveLinearSystem(
+          cleanedEquations,
+          unknowns,
+          values,
+          steps,
+        );
+        if (result != null) return result;
+      }
+
+      return const EquationResult(
+        error: 'Only 1x1, 2x2, or 3x3 linear systems are currently supported.',
+      );
+    } catch (e) {
+      return EquationResult(error: 'System Solve Error: $e');
+    }
+  }
+
+  static EquationResult? _solveLinearSystem(
+    List<String> equations,
+    List<String> unknowns,
+    Map<String, dynamic> values,
+    List<SolutionStep> steps,
+  ) {
+    final n = unknowns.length;
+    final matrix = List.generate(n, (_) => List.filled(n, 0.0));
+    final constants = List.filled(n, 0.0);
+
+    // For each equation, extract coefficients: Ax + By + Cz = D
+    for (int i = 0; i < n; i++) {
+      final eq = equations[i];
+      if (!eq.contains('=')) return null;
+
+      final sides = eq.split('=');
+      final left = sides[0];
+      final right = sides[1];
+
+      // f(x,y,z) = left - right
+      // f(0,0,0) = -D  => D = -f(0,0,0)
+      // coeff for x: f(1,0,0) - f(0,0,0)
+
+      double f(List<double> args) {
+        final evalValues = Map<String, dynamic>.from(values);
+        for (int j = 0; j < n; j++) {
+          evalValues[unknowns[j]] = args[j];
+        }
+        final l = _toDouble(evaluate(left, evalValues));
+        final r = _toDouble(evaluate(right, evalValues));
+        return l - r;
+      }
+
+      final zeroArgs = List.filled(n, 0.0);
+      final f0 = f(zeroArgs);
+
+      constants[i] = -f0;
+
+      for (int j = 0; j < n; j++) {
+        final unitArgs = List.filled(n, 0.0);
+        unitArgs[j] = 1.0;
+        final fj = f(unitArgs);
+        matrix[i][j] = fj - f0;
+
+        // Verification: If it's not linear, this approach fails.
+        // Check at -1
+        final negUnitArgs = List.filled(n, 0.0);
+        negUnitArgs[j] = -1.0;
+        final fnj = f(negUnitArgs);
+        if ((fnj - f0 + (fj - f0)).abs() > 1e-7) {
+          // f(-1) - f(0) + f(1) - f(0) should be 0 for linear (ax+b)
+          // Actually f(1)=a+b, f(-1)=-a+b, f(0)=b. f(1)+f(-1) = 2b = 2f(0).
+          return null; // Not linear
+        }
+      }
+    }
+
+    // Solve using Cramer's Rule
+    final detA = _determinant(matrix);
+    if (detA.abs() < 1e-10) {
+      return const EquationResult(
+        error:
+            'System has no unique solution (Determinant is zero). It may have no solution or infinite solutions.',
+      );
+    }
+
+    final solvedValues = <String, double>{};
+    for (int j = 0; j < n; j++) {
+      final matrixJ = List.generate(
+        n,
+        (r) => List.generate(n, (c) => c == j ? constants[r] : matrix[r][c]),
+      );
+      solvedValues[unknowns[j]] = _determinant(matrixJ) / detA;
+    }
+
+    // Prepare steps
+    steps.add(
+      SolutionStep(
+        type: 'result_system',
+        data: {'values': solvedValues, 'unknowns': unknowns},
+      ),
+    );
+
+    return EquationResult(
+      solvedValue: solvedValues[unknowns.first],
+      allValues: solvedValues.values.toList(),
+      steps: steps,
+    );
+  }
+
+  static double _determinant(List<List<double>> matrix) {
+    final n = matrix.length;
+    if (n == 1) return matrix[0][0];
+    if (n == 2) {
+      return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+    }
+    if (n == 3) {
+      return matrix[0][0] *
+              (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+          matrix[0][1] *
+              (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+          matrix[0][2] *
+              (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+    }
+    return 0.0;
   }
 
   // ═════════════════════════════════════════════════════════════════════════

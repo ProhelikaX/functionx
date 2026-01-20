@@ -18,6 +18,7 @@ class SystemSolveResult {
   /// Number of iterations performed.
   final int iterations;
 
+  /// Creates a [SystemSolveResult] representing a successful or partial result.
   const SystemSolveResult({
     required this.values,
     required this.success,
@@ -25,6 +26,7 @@ class SystemSolveResult {
     this.iterations = 0,
   });
 
+  /// Creates an error [SystemSolveResult] with a message.
   const SystemSolveResult.error(this.error)
     : values = const {},
       success = false,
@@ -50,10 +52,16 @@ class SystemSolveResult {
 
 /// Solves systems of non-linear equations using Newton-Raphson method.
 /// Supports both real and complex numbers.
+/// Solves systems of non-linear equations using Newton-Raphson method.
+///
+/// This class is a static utility and should not be instantiated.
 class SystemSolver {
+  /// Prevents instantiation of this utility class.
+  const SystemSolver._();
+
   /// Solves a system of equations.
   ///
-  /// [equations] - List of equation strings (e.g., ["x^2 + y^2 = 1", "y = x"]).
+  /// [equations] - List of equation strings (e.g., ['x^2 + y^2 = 1', 'y = x']).
   /// [initialGuess] - Optional map of initial guesses for variables.
   /// [maxIterations] - Maximum number of iterations (default: 100).
   /// [tolerance] - Convergence tolerance (default: 1e-7).

@@ -2,7 +2,13 @@ import 'package:math_expressions/math_expressions.dart' as math hide Parser;
 import 'package:petitparser/petitparser.dart';
 import 'equation_grammar.dart';
 
+/// Parses expressions using the project's explicit grammar and extracts variables.
+///
+/// This class exposes only static helpers and is not meant to be instantiated.
 class ExplicitEquationParser {
+  /// Prevents instantiation.
+  const ExplicitEquationParser._();
+
   static final _definition = EquationGrammarDefinition();
   static final _parser = _definition.build();
 

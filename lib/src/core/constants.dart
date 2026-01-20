@@ -24,6 +24,12 @@ class Constant {
   /// Category of the constant (e.g., "fundamental", "electromagnetic").
   final String category;
 
+  /// Creates a new [Constant].
+  ///
+  /// [value] is the numeric value, [name] is the human-readable name,
+  /// [unit] is the unit of measurement (may be empty), [symbol] is the display
+  /// symbol (e.g., 'c', 'h', 'π'), [key] is a machine-friendly key, and
+  /// [category] groups constants (e.g., 'fundamental', 'mathematical').
   const Constant({
     required this.value,
     required this.name,

@@ -20,6 +20,9 @@ import 'package:math_expressions/math_expressions.dart';
 class Cas {
   static final GrammarParser _parser = GrammarParser();
 
+  /// Prevents instantiation of this utility class.
+  const Cas._();
+
   /// Computes the symbolic derivative of an expression.
   ///
   /// [expression] - The mathematical expression to differentiate.

@@ -11,7 +11,11 @@ import '../explicit_parser.dart';
 /// final result = Evaluator.evaluate('x^2 + 2*x + 1', {'x': 3});
 /// print(result); // 16.0
 /// ```
+/// Utilities for evaluating numeric expressions. Not instantiable.
 class Evaluator {
+  /// Prevents instantiation of this utility class.
+  const Evaluator._();
+
   // We use ExplicitEquationParser which uses our custom grammar
 
   /// Evaluates an expression string with the given variable values.

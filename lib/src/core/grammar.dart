@@ -19,11 +19,14 @@ import 'package:petitparser/petitparser.dart';
 /// final result = parser.parse('x^2 + 2*x + 1');
 /// ```
 class ExpressionGrammar extends GrammarDefinition {
+  /// Creates a new [ExpressionGrammar] used to build a parser for expressions.
+  ExpressionGrammar();
+
   @override
   Parser start() => (ref0(equation) | ref0(expression)).end();
 
   /// Parses an equation in the form `LHS = RHS`.
-  /// Returns a List: [leftExpression, '=', rightExpression]
+  /// Returns a List containing the values `leftExpression`, `'='`, and `rightExpression`.
   Parser equation() =>
       (ref0(expression) & char('=').trim() & ref0(expression)).map((values) {
         return values;

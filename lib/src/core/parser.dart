@@ -49,6 +49,9 @@ class ParseResult {
 /// final result = ExpressionParser.parse('x^2 + 2*x + 1');
 /// ```
 class ExpressionParser {
+  /// Utilities for parsing expressions and extracting variables. Not instantiable.
+  const ExpressionParser._();
+
   static final _grammar = ExpressionGrammar();
   static final _parser = _grammar.build();
 

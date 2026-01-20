@@ -3,7 +3,13 @@ import 'complex.dart';
 import 'dart:math' as math;
 
 /// Evaluates math_expressions using Complex arithmetic.
+///
+/// This utility class provides a static [evaluate] method and is not intended
+/// to be instantiated.
 class ComplexEvaluator {
+  /// Prevents instantiation of this utility class.
+  const ComplexEvaluator._();
+
   /// Evaluates the given [expression] with the provided variable [values].
   static Complex evaluate(Expression expression, Map<String, Complex> values) {
     if (expression is Number) {

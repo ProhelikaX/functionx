@@ -1,7 +1,14 @@
 import 'package:math_expressions/math_expressions.dart';
 
+/// Utilities for parsing and evaluating CAS-style commands.
+///
+/// This class provides static helpers for common CAS operations like
+/// differentiation and integration. It is not intended to be instantiated.
 class CasParser {
   static final GrammarParser _parser = GrammarParser();
+
+  /// Prevents instantiation of this utility class.
+  const CasParser._();
 
   /// Evaluates specific CAS commands like derivative and integral.
   /// Returns the LaTeX result or the simplified expression string.

@@ -22,7 +22,7 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  functionx: ^2.0.0
+  functionx: ^2.0.1
 ```
 
 ## Quick Start
@@ -72,7 +72,7 @@ This parser is designed to be ergonomic but **strictly explicit**:
 |-------------|------------|
 | Explicit | `2*x + 3*y` |
 | Parentheses | `3*(x+1)*(x-1)` |
-| Complex | `(1+i)i` |
+| Complex | `(1+i)*i` |
 | Greek | `\Delta E = h*\nu` |
 | Subscripts | `x_1 + x_2` |
 
