@@ -87,6 +87,9 @@ class ExpressionParser {
   /// ExpressionParser.extractVariables('F = m*a'); // ['F', 'a', 'm']
   /// ExpressionParser.extractVariables('y = sin(x) + 2*PI'); // ['x', 'y']
   /// ```
+  /// Maximum recursion depth for variable extraction.
+  static const int maxDepth = 1000;
+
   static List<String> extractVariables(String input) {
     try {
       final result = _parser.parse(input.trim());
@@ -95,8 +98,11 @@ class ExpressionParser {
       final variables = <String>{};
 
       final visited = <dynamic>{};
-      void collect(dynamic node) {
+      void collect(dynamic node, [int depth = 0]) {
         if (node == null) return;
+        if (depth > maxDepth) {
+          throw StateError('Maximum recursion depth of $maxDepth exceeded.');
+        }
         if (visited.contains(node)) return;
         visited.add(node);
 
@@ -116,7 +122,7 @@ class ExpressionParser {
           final args = (node as dynamic).args;
           if (args is List && args.isNotEmpty) {
             for (var a in args) {
-              collect(a);
+              collect(a, depth + 1);
             }
             // Don't return!
           }
@@ -124,31 +130,31 @@ class ExpressionParser {
 
         // Fallback: Exhaustive property search for children
         try {
-          collect((node as dynamic).first);
+          collect((node as dynamic).first, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).second);
+          collect((node as dynamic).second, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).arg);
+          collect((node as dynamic).arg, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).exp);
+          collect((node as dynamic).exp, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).expression);
+          collect((node as dynamic).expression, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).value);
+          collect((node as dynamic).value, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).base);
+          collect((node as dynamic).base, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).left);
+          collect((node as dynamic).left, depth + 1);
         } catch (_) {}
         try {
-          collect((node as dynamic).right);
+          collect((node as dynamic).right, depth + 1);
         } catch (_) {}
 
         // Hack for BoundVariable which hides contents in toString
@@ -165,12 +171,12 @@ class ExpressionParser {
 
       final value = result.value;
       if (value is List) {
-        collect(value[0]);
+        collect(value[0], 0);
         if (value.length > 2) {
-          collect(value[2]);
+          collect(value[2], 0);
         }
       } else {
-        collect(value);
+        collect(value, 0);
       }
 
       return variables.toList()..sort();

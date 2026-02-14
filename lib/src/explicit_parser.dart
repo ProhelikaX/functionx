@@ -17,6 +17,9 @@ class ExplicitEquationParser {
     return result.value;
   }
 
+  /// Maximum recursion depth for variable extraction.
+  static const int maxDepth = 1000;
+
   /// Extracts variable names from the equation.
   static List<String> extractVariables(String input) {
     // try {
@@ -24,14 +27,17 @@ class ExplicitEquationParser {
     final variables = <String>{};
 
     final visited = <dynamic>{};
-    void collect(dynamic node) {
+    void collect(dynamic node, [int depth = 0]) {
       if (node == null) return;
+      if (depth > maxDepth) {
+        throw StateError('Maximum recursion depth of $maxDepth exceeded.');
+      }
       if (visited.contains(node)) return;
       visited.add(node);
 
       if (node is List) {
         for (final item in node) {
-          collect(item);
+          collect(item, depth + 1);
         }
         return;
       }
@@ -52,7 +58,7 @@ class ExplicitEquationParser {
         final args = (node as dynamic).args;
         if (args is List && args.isNotEmpty) {
           for (var a in args) {
-            collect(a);
+            collect(a, depth + 1);
           }
           // Don't return, allow fallbacks
         }
@@ -60,34 +66,34 @@ class ExplicitEquationParser {
 
       // Fallback: Exhaustive property search for children
       try {
-        collect((node as dynamic).first);
+        collect((node as dynamic).first, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).second);
+        collect((node as dynamic).second, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).arg);
+        collect((node as dynamic).arg, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).exp);
+        collect((node as dynamic).exp, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).expression);
+        collect((node as dynamic).expression, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).value);
+        collect((node as dynamic).value, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).base);
+        collect((node as dynamic).base, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).left);
+        collect((node as dynamic).left, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).right);
+        collect((node as dynamic).right, depth + 1);
       } catch (_) {}
       try {
-        collect((node as dynamic).exponent);
+        collect((node as dynamic).exponent, depth + 1);
       } catch (_) {}
 
       // Hack for BoundVariable which hides contents in toString
