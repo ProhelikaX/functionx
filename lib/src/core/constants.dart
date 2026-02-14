@@ -5,9 +5,11 @@
 /// final c = Constants.speedOfLight;
 /// print('${c.name}: ${c.value} ${c.unit}'); // Speed of Light: 299792458 m/s
 /// ```
+import 'complex.dart';
+
 class Constant {
   /// The numeric value of the constant.
-  final double value;
+  final dynamic value;
 
   /// Full name of the constant (e.g., "Speed of Light").
   final String name;
@@ -89,11 +91,21 @@ class Constants {
 
   /// Imaginary Unit (i) - square root of -1
   static const imaginaryUnit = Constant(
-    value: double.nan,
+    value: Complex(0, 1),
     name: 'Imaginary Unit',
     unit: '',
     symbol: 'i',
     key: 'IN',
+    category: 'mathematical',
+  );
+
+  /// Infinity (∞)
+  static const infinity = Constant(
+    value: double.infinity,
+    name: 'Infinity',
+    unit: '',
+    symbol: '∞',
+    key: 'INF',
     category: 'mathematical',
   );
 
@@ -511,6 +523,16 @@ class Constants {
     category: 'celestial',
   );
 
+  /// Gravitational acceleration Earth (standard approx)
+  static const gravitationalAccelerationEarth = Constant(
+    value: 9.8,
+    name: 'Gravitational acceleration Earth',
+    unit: 'm/s²',
+    symbol: 'GE',
+    key: 'GE',
+    category: 'earth',
+  );
+
   // ═══════════════════════════════════════════════════════════════════════════
   // ALL CONSTANTS MAP
   // ═══════════════════════════════════════════════════════════════════════════
@@ -521,6 +543,7 @@ class Constants {
     'PI': pi,
     'EN': e,
     'IN': imaginaryUnit,
+    'INF': infinity,
     'PHI': goldenRatio,
     'SQRT2': sqrt2,
     // Fundamental
@@ -531,7 +554,9 @@ class Constants {
     // Electromagnetic
     'EC': elementaryCharge,
     'VP': vacuumPermittivity,
+    'EP': vacuumPermittivity, // Alias
     'VPM': vacuumPermeability,
+    'MU': vacuumPermeability, // Alias
     'CC': coulomb,
     // Atomic
     'ME': electronMass,
@@ -555,11 +580,13 @@ class Constants {
     'RG': gasConstant,
     'ATM': standardAtmosphere,
     'SBC': stefanBoltzmann,
+    'SB': stefanBoltzmann, // Alias
     'WIE': wienDisplacement,
     'C1': firstRadiation,
     'C2': secondRadiation,
     // Earth & Celestial
     'SG': standardGravity,
+    'GE': gravitationalAccelerationEarth,
     'EM': earthMass,
     'ER': earthRadius,
     'SM': sunMass,
