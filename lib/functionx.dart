@@ -87,3 +87,6 @@ export 'src/cas/cas.dart' show Cas;
 
 export 'src/explicit_parser.dart';
 export 'src/cas_parser.dart';
+
+// Re-export Expression from math_expressions for convenience
+export 'package:math_expressions/math_expressions.dart' show Expression;

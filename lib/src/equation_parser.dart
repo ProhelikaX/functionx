@@ -786,6 +786,9 @@ class EquationParser {
   // ═════════════════════════════════════════════════════════════════════════
 
   /// Cleans LaTeX formatting from an expression.
+  static String cleanLatex(String latex) => _cleanLatex(latex);
+
+  /// Cleans LaTeX formatting from an expression.
   static String _cleanLatex(String latex) {
     if (latex.isEmpty) return '';
     // print('CleanLatex Input: $latex');

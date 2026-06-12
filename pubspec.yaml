@@ -2,7 +2,8 @@ name: functionx
 description: >-
   A powerful equation parser and solver for Dart — f(x) for your code. Parse,
   evaluate, and solve mathematical functions with ease.
-version: 2.0.1
+version: 2.0.2
+resolution: workspace
 license: MIT
 homepage: https://prohelika.org
 repository: https://github.com/prohelikax/functionx
@@ -10,7 +11,7 @@ issue_tracker: https://github.com/prohelikax/functionx/issues
 documentation: https://github.com/prohelikax/functionx#readme
 
 environment:
-  sdk: ^3.10.4
+  sdk: ^3.11.1
 
 dependencies:
   math_expressions: ^3.1.0
