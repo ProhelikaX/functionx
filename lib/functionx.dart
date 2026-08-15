@@ -17,7 +17,7 @@
 ///
 /// // Extract variables
 /// final vars = EquationParser.extractVariables('y = m*x + b');
-/// print(vars); // ['b', 'm', 'x', 'y']
+/// print(vars); // [b, m, x, y]
 ///
 /// // Evaluate expression
 /// final result = EquationParser.evaluate('x^2 + 2*x + 1', {'x': 3.0});
@@ -33,11 +33,11 @@
 ///
 /// // Solve system of equations
 /// final system = SystemSolver.solve(['x + y = 3', 'x - y = 1']);
-/// print(system.values); // {x: 2.0, y: 1.0}
+/// print(system.values); // {x: 2, y: 1}
 ///
-/// // Symbolic differentiation
+/// // Symbolic differentiation. Output is correct but unsimplified.
 /// final derivative = Cas.differentiate('x^2', 'x');
-/// print(derivative); // '2.0 * x'
+/// print(derivative); // ((x^2.0) * (2.0 * (1.0 / x)))
 /// ```
 ///
 /// ## Expression Syntax
@@ -53,6 +53,17 @@
 /// `sqrt`, `abs`, `log`, `ln`, `exp`, `pow`
 ///
 /// Mathematical constants: `PI`, `EN` (Euler's number), `IN` (imaginary unit), `INF`
+///
+/// Note that `PI`, `EN`, `IN` and `INF` are parser tokens. Of the four, only the
+/// first three are also in [Constants]; `Constants.get('INF')` returns null.
+///
+/// LaTeX and Greek input is handled by [EquationParser], not by the lower-level
+/// [ExpressionParser]:
+///
+/// ```dart
+/// EquationParser.extractVariables(r'\Delta E = h*\nu');   // [DeltaE, h, nu]
+/// ExpressionParser.extractVariables(r'\Delta E = h*\nu'); // []
+/// ```
 library;
 
 // ═══════════════════════════════════════════════════════════════════════════

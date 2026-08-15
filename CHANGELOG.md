@@ -5,9 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.2] - 2026-06-13
+## [2.0.3] - 2026-08-15
 
 ### Fixed
+
+- **Documentation:** Corrected the README and library dartdoc against the actual
+  behaviour of the package. `EquationParser` — the primary API, and the one this
+  suite actually consumes — was undocumented, while the README covered only the
+  lower-level components. Also corrected: LaTeX/Greek input is handled by
+  `EquationParser` and not by `ExpressionParser`; `Cas.differentiate` and
+  `Cas.simplify` return unsimplified output rather than the tidy results shown;
+  `Solver` results are numerically approximated; Avogadro's key is `AN`, not `NA`;
+  `INF` is a parser token and is not present in `Constants`. No functional changes.
+
+## [2.0.2] - 2026-06-13
+
+### Fixed 
 
 LaTeX cleaning method
 

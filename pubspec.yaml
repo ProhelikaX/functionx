@@ -2,7 +2,7 @@ name: functionx
 description: >-
   A powerful equation parser and solver for Dart — f(x) for your code. Parse,
   evaluate, and solve mathematical functions with ease.
-version: 2.0.2
+version: 2.0.3
 resolution: workspace
 license: MIT
 homepage: https://prohelika.org
